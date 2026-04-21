@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Your 2026 World Cup Journey</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#07080f;
+  --s1:#0d0f1c;
+  --s2:#12152a;
+  --border:rgba(255,255,255,0.06);
+  --gold:#F5C518;
+  --gold2:rgba(245,197,24,0.15);
+  --text:#f0f0ff;
+  --muted:rgba(240,240,255,0.45);
+  --dim:rgba(240,240,255,0.1);
+}
+html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;overflow-x:hidden}
+
+/* BACKGROUND */
+.bg-grid{position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+.bg-glow{position:fixed;top:-200px;left:50%;transform:translateX(-50%);width:800px;height:500px;background:radial-gradient(ellipse,rgba(245,197,24,0.07) 0%,transparent 65%);pointer-events:none;z-index:0}
+
+/* HERO */
+.hero{position:relative;z-index:1;text-align:center;padding:60px 20px 40px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(245,197,24,0.08);border:1px solid rgba(245,197,24,0.2);border-radius:30px;padding:6px 16px;font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);margin-bottom:24px}
+.hero-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--gold);animation:blink 2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+.hero h1{font-family:'Barlow Condensed',sans-serif;font-size:clamp(42px,10vw,80px);font-weight:900;letter-spacing:-1px;line-height:0.95;margin-bottom:16px;text-transform:uppercase}
+.hero h1 span{color:var(--gold)}
+.hero-sub{color:var(--muted);font-size:15px;margin-bottom:48px}
+
+/* TEAM PICKER */
+.picker-wrap{position:relative;z-index:1;max-width:560px;margin:0 auto 60px;padding:0 20px}
+.picker-label{font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;text-align:center}
+.picker-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:320px;overflow-y:auto;padding:4px}
+.picker-grid::-webkit-scrollbar{width:4px}
+.picker-grid::-webkit-scrollbar-track{background:transparent}
+.picker-grid::-webkit-scrollbar-thumb{background:var(--dim);border-radius:2px}
+.team-btn{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:10px 6px;cursor:pointer;text-align:center;transition:all 0.15s;display:flex;flex-direction:column;align-items:center;gap:4px}
+.team-btn:hover{border-color:rgba(245,197,24,0.3);background:var(--s2);transform:translateY(-1px)}
+.team-btn.selected{border-color:var(--gold);background:rgba(245,197,24,0.08)}
+.team-flag{font-size:22px;line-height:1}
+.team-btn-name{font-size:9px;color:var(--muted);letter-spacing:0.05em;text-transform:uppercase;line-height:1.2}
+.team-btn.selected .team-btn-name{color:var(--gold)}
+
+/* JOURNEY */
+#journey{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:0 20px 80px;display:none}
+
+/* TEAM HEADER */
+.team-header{background:var(--s1);border:1px solid var(--border);border-radius:20px;padding:28px 24px;margin-bottom:24px;display:flex;align-items:center;gap:20px;position:relative;overflow:hidden}
+.team-header::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold),transparent)}
+.team-flag-big{font-size:56px;line-height:1}
+.team-header-info{flex:1}
+.team-header-name{font-family:'Barlow Condensed',sans-serif;font-size:36px;font-weight:900;text-transform:uppercase;letter-spacing:-0.5px;margin-bottom:4px}
+.team-header-group{font-size:13px;color:var(--muted)}
+.team-header-group span{color:var(--gold);font-weight:600}
+.countdown-box{background:rgba(245,197,24,0.08);border:1px solid rgba(245,197,24,0.2);border-radius:12px;padding:12px 16px;text-align:center;flex-shrink:0}
+.countdown-num{font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;color:var(--gold);line-height:1}
+.countdown-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em}
+
+/* SECTION */
+.section-title{font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* FIXTURES */
+.fixtures-list{display:flex;flex-direction:column;gap:8px;margin-bottom:32px}
+.fixture-card{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:16px 18px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;transition:border-color 0.2s}
+.fixture-card:hover{border-color:rgba(255,255,255,0.12)}
+.fixture-card.next-match{border-color:rgba(245,197,24,0.35);background:rgba(245,197,24,0.04)}
+.team-side{display:flex;align-items:center;gap:8px}
+.team-side.away{flex-direction:row-reverse;text-align:right}
+.fix-flag{font-size:20px}
+.fix-name{font-size:14px;font-weight:600}
+.fix-center{text-align:center}
+.fix-date{font-size:11px;color:var(--muted);margin-bottom:4px}
+.fix-vs{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;color:var(--dim);letter-spacing:0.1em}
+.fix-venue{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.3}
+.next-badge{display:inline-block;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;background:var(--gold);color:#000;padding:2px 8px;border-radius:4px;font-weight:700;margin-bottom:6px}
+
+/* PATH */
+.path-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:32px}
+.path-card{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:14px 10px;text-align:center}
+.path-round{font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.path-icon{font-size:22px;margin-bottom:6px}
+.path-desc{font-size:11px;color:var(--text);line-height:1.4;font-weight:500}
+.path-card.highlight{border-color:rgba(245,197,24,0.3);background:rgba(245,197,24,0.04)}
+
+/* GROUP TABLE */
+.group-table{background:var(--s1);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:32px}
+.group-table table{width:100%;border-collapse:collapse;font-size:13px}
+.group-table th{padding:10px 14px;text-align:left;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);font-weight:600}
+.group-table td{padding:12px 14px;border-bottom:1px solid var(--border)}
+.group-table tr:last-child td{border-bottom:none}
+.group-table tr.my-team td{background:rgba(245,197,24,0.05)}
+.group-table tr.my-team td:first-child{border-left:2px solid var(--gold)}
+.gt-team{display:flex;align-items:center;gap:8px;font-weight:600}
+.gt-flag{font-size:16px}
+.gt-num{color:var(--muted);text-align:center}
+
+/* SHARE */
+.share-card{background:linear-gradient(135deg,var(--s2) 0%,var(--s1) 100%);border:1px solid rgba(245,197,24,0.2);border-radius:16px;padding:24px;text-align:center;margin-bottom:32px}
+.share-text{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:16px}
+.share-text span{color:var(--gold)}
+.share-btn{display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:#000;border:none;border-radius:10px;padding:12px 24px;font-size:14px;font-weight:700;cursor:pointer;transition:opacity 0.2s}
+.share-btn:hover{opacity:0.85}
+
+/* BACK BTN */
+.back-btn{display:inline-flex;align-items:center;gap:6px;background:var(--s1);border:1px solid var(--border);color:var(--muted);padding:10px 16px;border-radius:10px;cursor:pointer;font-size:13px;margin-bottom:24px;transition:all 0.2s}
+.back-btn:hover{color:var(--text);border-color:rgba(255,255,255,0.15)}
+
+@media(max-width:480px){
+  .path-grid{grid-template-columns:repeat(2,1fr)}
+  .picker-grid{grid-template-columns:repeat(3,1fr)}
+  .team-header{flex-wrap:wrap}
+  .countdown-box{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<!-- HERO & PICKER -->
+<div id="home-section">
+  <div class="hero">
+    <div class="hero-badge">🏆 FIFA World Cup 2026</div>
+    <h1>Your <span>World Cup</span><br>Journey</h1>
+    <p class="hero-sub">Pick your team. See their path. Follow every match.</p>
+  </div>
+
+  <div class="picker-wrap">
+    <div class="picker-label">Choose your team</div>
+    <div class="picker-grid" id="picker-grid"></div>
+  </div>
+</div>
+
+<!-- JOURNEY -->
+<div id="journey">
+  <button class="back-btn" onclick="goBack()">← Pick different team</button>
+  <div class="team-header">
+    <div class="team-flag-big" id="j-flag"></div>
+    <div class="team-header-info">
+      <div class="team-header-name" id="j-name"></div>
+      <div class="team-header-group">Group <span id="j-group"></span> · FIFA World Cup 2026</div>
+    </div>
+    <div class="countdown-box">
+      <div class="countdown-num" id="j-countdown">--</div>
+      <div class="countdown-label">Days to next<br>match</div>
+    </div>
+  </div>
+
+  <div class="section-title">Group Stage Fixtures</div>
+  <div class="fixtures-list" id="j-fixtures"></div>
+
+  <div class="section-title">Group <span id="j-group2"></span> Standings</div>
+  <div class="group-table" id="j-table"></div>
+
+  <div class="section-title">Potential Path to the Final</div>
+  <div class="path-grid" id="j-path"></div>
+
+  <div class="share-card">
+    <div class="share-text">I'm supporting <span id="share-team-name">—</span> <span id="share-flag"></span><br>at the 2026 World Cup!</div>
+    <button class="share-btn" onclick="shareJourney()">📤 Share My Journey</button>
+  </div>
+</div>
+
+<script>
+const TEAMS = [
+  {name:"Mexico",flag:"🇲🇽",group:"A"},
+  {name:"South Africa",flag:"🇿🇦",group:"A"},
+  {name:"South Korea",flag:"🇰🇷",group:"A"},
+  {name:"Czechia",flag:"🇨🇿",group:"A"},
+  {name:"Canada",flag:"🇨🇦",group:"B"},
+  {name:"Switzerland",flag:"🇨🇭",group:"B"},
+  {name:"Qatar",flag:"🇶🇦",group:"B"},
+  {name:"Bosnia & Herz.",flag:"🇧🇦",group:"B"},
+  {name:"Brazil",flag:"🇧🇷",group:"C"},
+  {name:"Morocco",flag:"🇲🇦",group:"C"},
+  {name:"Scotland",flag:"🏴󠁧󠁢󠁳󠁣󠁴󠁿",group:"C"},
+  {name:"Haiti",flag:"🇭🇹",group:"C"},
+  {name:"USA",flag:"🇺🇸",group:"D"},
+  {name:"Paraguay",flag:"🇵🇾",group:"D"},
+  {name:"Australia",flag:"🇦🇺",group:"D"},
+  {name:"Turkey",flag:"🇹🇷",group:"D"},
+  {name:"Germany",flag:"🇩🇪",group:"E"},
+  {name:"Ivory Coast",flag:"🇨🇮",group:"E"},
+  {name:"Ecuador",flag:"🇪🇨",group:"E"},
+  {name:"Curaçao",flag:"🇨🇼",group:"E"},
+  {name:"Netherlands",flag:"🇳🇱",group:"F"},
+  {name:"Japan",flag:"🇯🇵",group:"F"},
+  {name:"Tunisia",flag:"🇹🇳",group:"F"},
+  {name:"Belgium",flag:"🇧🇪",group:"G"},
+  {name:"Egypt",flag:"🇪🇬",group:"G"},
+  {name:"Iran",flag:"🇮🇷",group:"G"},
+  {name:"New Zealand",flag:"🇳🇿",group:"G"},
+  {name:"Spain",flag:"🇪🇸",group:"H"},
+  {name:"Saudi Arabia",flag:"🇸🇦",group:"H"},
+  {name:"Uruguay",flag:"🇺🇾",group:"H"},
+  {name:"Cape Verde",flag:"🇨🇻",group:"H"},
+  {name:"France",flag:"🇫🇷",group:"I"},
+  {name:"Senegal",flag:"🇸🇳",group:"I"},
+  {name:"Norway",flag:"🇳🇴",group:"I"},
+  {name:"Argentina",flag:"🇦🇷",group:"J"},
+  {name:"Algeria",flag:"🇩🇿",group:"J"},
+  {name:"Austria",flag:"🇦🇹",group:"J"},
+  {name:"Jordan",flag:"🇯🇴",group:"J"},
+  {name:"Portugal",flag:"🇵🇹",group:"K"},
+  {name:"Colombia",flag:"🇨🇴",group:"K"},
+  {name:"Uzbekistan",flag:"🇺🇿",group:"K"},
+  {name:"England",flag:"🏴󠁧󠁢󠁥󠁮󠁧󠁿",group:"L"},
+  {name:"Croatia",flag:"🇭🇷",group:"L"},
+  {name:"Ghana",flag:"🇬🇭",group:"L"},
+  {name:"Panama",flag:"🇵🇦",group:"L"},
+  {name:"UEFA PO2",flag:"🏳️",group:"F"},
+  {name:"FIFA PO1",flag:"🏳️",group:"K"},
+  {name:"FIFA PO2",flag:"🏳️",group:"I"},
+];
+
+const FIXTURES = {
+  A:[
+    {home:"Mexico",away:"South Africa",date:"Jun 11",venue:"Mexico City"},
+    {home:"South Korea",away:"Czechia",date:"Jun 11",venue:"Zapopan"},
+    {home:"Mexico",away:"South Korea",date:"Jun 18",venue:"Zapopan"},
+    {home:"South Africa",away:"Czechia",date:"Jun 18",venue:"Atlanta"},
+    {home:"South Africa",away:"South Korea",date:"Jun 24",venue:"Guadalajara"},
+    {home:"Czechia",away:"Mexico",date:"Jun 24",venue:"Mexico City"},
+  ],
+  B:[
+    {home:"Canada",away:"Bosnia & Herz.",date:"Jun 12",venue:"Toronto"},
+    {home:"Qatar",away:"Switzerland",date:"Jun 13",venue:"Santa Clara"},
+    {home:"Switzerland",away:"Bosnia & Herz.",date:"Jun 18",venue:"Los Angeles"},
+    {home:"Canada",away:"Qatar",date:"Jun 18",venue:"Vancouver"},
+    {home:"Switzerland",away:"Canada",date:"Jun 24",venue:"Vancouver"},
+    {home:"Bosnia & Herz.",away:"Qatar",date:"Jun 24",venue:"Seattle"},
+  ],
+  C:[
+    {home:"Brazil",away:"Morocco",date:"Jun 13",venue:"New Jersey"},
+    {home:"Haiti",away:"Scotland",date:"Jun 13",venue:"Foxborough"},
+    {home:"Scotland",away:"Morocco",date:"Jun 19",venue:"Foxborough"},
+    {home:"Brazil",away:"Haiti",date:"Jun 19",venue:"Philadelphia"},
+    {home:"Scotland",away:"Brazil",date:"Jun 24",venue:"Miami"},
+    {home:"Morocco",away:"Haiti",date:"Jun 24",venue:"Atlanta"},
+  ],
+  D:[
+    {home:"USA",away:"Paraguay",date:"Jun 12",venue:"Los Angeles"},
+    {home:"Australia",away:"Turkey",date:"Jun 13",venue:"Vancouver"},
+    {home:"USA",away:"Australia",date:"Jun 19",venue:"Seattle"},
+    {home:"Turkey",away:"Paraguay",date:"Jun 19",venue:"Santa Clara"},
+    {home:"Turkey",away:"USA",date:"Jun 25",venue:"Los Angeles"},
+    {home:"Paraguay",away:"Australia",date:"Jun 25",venue:"Santa Clara"},
+  ],
+  E:[
+    {home:"Germany",away:"Curaçao",date:"Jun 14",venue:"Houston"},
+    {home:"Ivory Coast",away:"Ecuador",date:"Jun 14",venue:"Philadelphia"},
+    {home:"Germany",away:"Ivory Coast",date:"Jun 20",venue:"Toronto"},
+    {home:"Ecuador",away:"Curaçao",date:"Jun 20",venue:"Kansas City"},
+    {home:"Ecuador",away:"Germany",date:"Jun 25",venue:"New Jersey"},
+    {home:"Curaçao",away:"Ivory Coast",date:"Jun 25",venue:"Philadelphia"},
+  ],
+  F:[
+    {home:"Netherlands",away:"Japan",date:"Jun 14",venue:"Arlington"},
+    {home:"UEFA PO2",away:"Tunisia",date:"Jun 14",venue:"Guadalajara"},
+    {home:"Netherlands",away:"UEFA PO2",date:"Jun 20",venue:"Houston"},
+    {home:"Tunisia",away:"Japan",date:"Jun 20",venue:"Guadalajara"},
+    {home:"Japan",away:"UEFA PO2",date:"Jun 25",venue:"Arlington"},
+    {home:"Tunisia",away:"Netherlands",date:"Jun 25",venue:"Kansas City"},
+  ],
+  G:[
+    {home:"Belgium",away:"Egypt",date:"Jun 15",venue:"Seattle"},
+    {home:"Iran",away:"New Zealand",date:"Jun 15",venue:"Los Angeles"},
+    {home:"Belgium",away:"Iran",date:"Jun 21",venue:"Los Angeles"},
+    {home:"New Zealand",away:"Egypt",date:"Jun 21",venue:"Vancouver"},
+    {home:"Egypt",away:"Iran",date:"Jun 26",venue:"Seattle"},
+    {home:"New Zealand",away:"Belgium",date:"Jun 26",venue:"Vancouver"},
+  ],
+  H:[
+    {home:"Spain",away:"Cape Verde",date:"Jun 15",venue:"Atlanta"},
+    {home:"Saudi Arabia",away:"Uruguay",date:"Jun 15",venue:"Miami"},
+    {home:"Spain",away:"Saudi Arabia",date:"Jun 21",venue:"Atlanta"},
+    {home:"Uruguay",away:"Cape Verde",date:"Jun 21",venue:"Miami"},
+    {home:"Cape Verde",away:"Saudi Arabia",date:"Jun 26",venue:"Houston"},
+    {home:"Uruguay",away:"Spain",date:"Jun 26",venue:"Zapopan"},
+  ],
+  I:[
+    {home:"France",away:"Senegal",date:"Jun 16",venue:"New Jersey"},
+    {home:"FIFA PO2",away:"Norway",date:"Jun 16",venue:"Foxborough"},
+    {home:"France",away:"FIFA PO2",date:"Jun 22",venue:"Philadelphia"},
+    {home:"Norway",away:"Senegal",date:"Jun 22",venue:"New Jersey"},
+    {home:"Norway",away:"France",date:"Jun 26",venue:"Foxborough"},
+    {home:"Senegal",away:"FIFA PO2",date:"Jun 26",venue:"Toronto"},
+  ],
+  J:[
+    {home:"Argentina",away:"Algeria",date:"Jun 16",venue:"Kansas City"},
+    {home:"Austria",away:"Jordan",date:"Jun 16",venue:"Santa Clara"},
+    {home:"Argentina",away:"Austria",date:"Jun 22",venue:"Arlington"},
+    {home:"Jordan",away:"Algeria",date:"Jun 22",venue:"Santa Clara"},
+    {home:"Algeria",away:"Austria",date:"Jun 27",venue:"Kansas City"},
+    {home:"Jordan",away:"Argentina",date:"Jun 27",venue:"Arlington"},
+  ],
+  K:[
+    {home:"Portugal",away:"FIFA PO1",date:"Jun 17",venue:"Houston"},
+    {home:"Uzbekistan",away:"Colombia",date:"Jun 17",venue:"Mexico City"},
+    {home:"Portugal",away:"Uzbekistan",date:"Jun 23",venue:"Houston"},
+    {home:"Colombia",away:"FIFA PO1",date:"Jun 23",venue:"Zapopan"},
+    {home:"Colombia",away:"Portugal",date:"Jun 27",venue:"Miami"},
+    {home:"FIFA PO1",away:"Uzbekistan",date:"Jun 27",venue:"Atlanta"},
+  ],
+  L:[
+    {home:"England",away:"Croatia",date:"Jun 17",venue:"Arlington"},
+    {home:"Ghana",away:"Panama",date:"Jun 17",venue:"Toronto"},
+    {home:"England",away:"Ghana",date:"Jun 23",venue:"Foxborough"},
+    {home:"Panama",away:"Croatia",date:"Jun 23",venue:"Toronto"},
+    {home:"Panama",away:"England",date:"Jun 27",venue:"New Jersey"},
+    {home:"Croatia",away:"Ghana",date:"Jun 27",venue:"Philadelphia"},
+  ],
+};
+
+const GROUP_PATHS = {
+  A:"R32 → R16 (Houston/Philly) → QF → SF → Final (NY)",
+  B:"R32 → R16 (Houston/Philly) → QF → SF → Final (NY)",
+  C:"R32 → R16 (Houston/Philly) → QF → SF → Final (NY)",
+  D:"R32 → R16 (Santa Clara) → QF → SF → Final (NY)",
+  E:"R32 → R16 (Foxborough) → QF → SF → Final (NY)",
+  F:"R32 → R16 (Houston) → QF → SF → Final (NY)",
+  G:"R32 → R16 (Seattle/Atlanta) → QF → SF → Final (NY)",
+  H:"R32 → R16 (Miami) → QF → SF → Final (NY)",
+  I:"R32 → R16 (New Jersey) → QF → SF → Final (NY)",
+  J:"R32 → R16 (Miami/KC) → QF → SF → Final (NY)",
+  K:"R32 → R16 (Atlanta) → QF → SF → Final (NY)",
+  L:"R32 → R16 (Philadelphia) → QF → SF → Final (NY)",
+};
+
+let selectedTeam = null;
+
+function buildPicker(){
+  const grid = document.getElementById('picker-grid');
+  TEAMS.forEach(t => {
+    const btn = document.createElement('button');
+    btn.className = 'team-btn';
+    btn.innerHTML = `<span class="team-flag">${t.flag}</span><span class="team-btn-name">${t.name}</span>`;
+    btn.onclick = () => selectTeam(t);
+    grid.appendChild(btn);
+  });
+}
+
+function selectTeam(team){
+  selectedTeam = team;
+  document.querySelectorAll('.team-btn').forEach(b => b.classList.remove('selected'));
+  event.currentTarget.classList.add('selected');
+  showJourney(team);
+}
+
+function goBack(){
+  document.getElementById('journey').style.display = 'none';
+  document.getElementById('home-section').style.display = 'block';
+}
+
+function showJourney(team){
+  document.getElementById('home-section').style.display = 'none';
+  const j = document.getElementById('journey');
+  j.style.display = 'block';
+
+  document.getElementById('j-flag').textContent = team.flag;
+  document.getElementById('j-name').textContent = team.name;
+  document.getElementById('j-group').textContent = team.group;
+  document.getElementById('j-group2').textContent = team.group;
+  document.getElementById('share-team-name').textContent = team.name;
+  document.getElementById('share-flag').textContent = team.flag;
+
+  buildFixtures(team);
+  buildGroupTable(team);
+  buildPath(team);
+  buildCountdown(team);
+  j.scrollIntoView({behavior:'smooth'});
+}
+
+function buildFixtures(team){
+  const fixtures = (FIXTURES[team.group]||[]).filter(f =>
+    f.home === team.name || f.away === team.name
+  );
+  const list = document.getElementById('j-fixtures');
+  const now = new Date();
+  const firstFuture = fixtures.findIndex(f => matchDate(f.date) > now);
+
+  list.innerHTML = fixtures.map((f, i) => {
+    const isNext = i === firstFuture;
+    const isHome = f.home === team.name;
+    const opp = isHome ? f.away : f.home;
+    const oppTeam = TEAMS.find(t => t.name === opp) || {flag:'🏳️'};
+    const myTeam = TEAMS.find(t => t.name === team.name) || {flag:'🏳️'};
+
+    return `<div class="fixture-card ${isNext ? 'next-match' : ''}">
+      <div class="team-side home">
+        <span class="fix-flag">${myTeam.flag}</span>
+        <span class="fix-name">${team.name}</span>
+      </div>
+      <div class="fix-center">
+        ${isNext ? '<div class="next-badge">Next Match</div>' : ''}
+        <div class="fix-date">${f.date}</div>
+        <div class="fix-vs">VS</div>
+        <div class="fix-venue">${f.venue}</div>
+      </div>
+      <div class="team-side away">
+        <span class="fix-flag">${oppTeam.flag}</span>
+        <span class="fix-name">${opp}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function matchDate(dateStr){
+  const d = new Date(`${dateStr} 2026`);
+  return d;
+}
+
+function buildCountdown(team){
+  const fixtures = (FIXTURES[team.group]||[]).filter(f =>
+    f.home === team.name || f.away === team.name
+  );
+  const now = new Date();
+  const next = fixtures.find(f => matchDate(f.date) > now);
+  if(!next){
+    document.getElementById('j-countdown').textContent = '—';
+    return;
+  }
+  const diff = Math.ceil((matchDate(next.date) - now) / (1000*60*60*24));
+  document.getElementById('j-countdown').textContent = diff;
+}
+
+function buildGroupTable(team){
+  const groupTeams = TEAMS.filter(t => t.group === team.group);
+  const table = document.getElementById('j-table');
+  table.innerHTML = `<table>
+    <thead><tr>
+      <th>Team</th>
+      <th style="text-align:center">P</th>
+      <th style="text-align:center">W</th>
+      <th style="text-align:center">D</th>
+      <th style="text-align:center">L</th>
+      <th style="text-align:center">Pts</th>
+    </tr></thead>
+    <tbody>
+      ${groupTeams.map(t => `<tr class="${t.name === team.name ? 'my-team' : ''}">
+        <td><div class="gt-team"><span class="gt-flag">${t.flag}</span>${t.name}</div></td>
+        <td class="gt-num">0</td>
+        <td class="gt-num">0</td>
+        <td class="gt-num">0</td>
+        <td class="gt-num">0</td>
+        <td class="gt-num">0</td>
+      </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+function buildPath(team){
+  const rounds = [
+    {round:"Round of 32",icon:"⚔️",desc:"Beat group runners-up",highlight:true},
+    {round:"Round of 16",icon:"🔥",desc:"Quarterfinal battle"},
+    {round:"Quarter-Final",icon:"💥",desc:"Last 8 in the world"},
+    {round:"Semi-Final",icon:"⚡",desc:"One step from glory"},
+    {round:"The Final",icon:"🏆",desc:"New York · Jul 19",highlight:true},
+  ];
+  document.getElementById('j-path').innerHTML = rounds.map(r => `
+    <div class="path-card ${r.highlight ? 'highlight' : ''}">
+      <div class="path-round">${r.round}</div>
+      <div class="path-icon">${r.icon}</div>
+      <div class="path-desc">${r.desc}</div>
+    </div>
+  `).join('');
+}
+
+function shareJourney(){
+  const text = `I'm supporting ${selectedTeam.flag} ${selectedTeam.name} at the 2026 FIFA World Cup!\n\nTrack their journey → ${window.location.href}`;
+  if(navigator.share){
+    navigator.share({title:'My 2026 World Cup Journey',text});
+  } else if(navigator.clipboard){
+    navigator.clipboard.writeText(text);
+    alert('Copied to clipboard! Share it anywhere.');
+  }
+}
+
+buildPicker();
+</script>
+</body>
+</html>
